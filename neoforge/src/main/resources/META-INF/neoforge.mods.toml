@@ -1,0 +1,25 @@
+modLoader="javafml"
+loaderVersion="[2,)"
+license="MIT"
+
+[[mods]]
+modId="proxy_router"
+version="${version}"
+displayName="Proxy Router"
+"${iconKey}"="assets/proxy-router/icon.png"
+description="Route multiplayer connections and server list pings through SOCKS5 or HTTP CONNECT."
+
+[[mixins]]
+config="proxy-router.mixins.json"
+
+[[dependencies.proxy_router]]
+modId="neoforge"
+type="required"
+versionRange="[${neoforge},)"
+side="CLIENT"
+
+[[dependencies.proxy_router]]
+modId="minecraft"
+type="required"
+versionRange="[${minecraft}]"
+side="CLIENT"

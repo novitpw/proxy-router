@@ -1,0 +1,23 @@
+{
+  "required": true,
+  "package": "dev.novit.mods.proxyrouter.mixin",
+  "client": [
+    "ConnectionAccessor",
+    "${debugMixins}",
+    "DirectJoinServerScreenMixin",
+    "DisconnectedScreenMixin",
+    "JoinMultiplayerScreenMixin",
+    "LanServerEntryAccessor",
+    "ManageServerScreenMixin",
+    "ProxyConnectionMixin",
+    "compat.ProxyNotice${ui}Mixin",
+    "ServerConnectorMixin",
+    "ServerNameResolverMixin",
+    "compat.ServerRow${ui}Mixin",
+    "ServerSelectionListMixin",
+    "ServerStatusPingerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

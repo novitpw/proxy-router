@@ -1,0 +1,83 @@
+def fabric = project.name == 'fabric'
+def mc = minecraft_version
+base.archivesName = fabric ? rootProject.name : "${rootProject.name}-${project.name}"
+
+repositories {
+    mavenCentral()
+    if (providers.gradleProperty('useCentralMirror').getOrElse('false').toBoolean()) {
+        // Loom also registers Maven Central before this script runs.
+        withType(MavenArtifactRepository).each { repo ->
+            if (repo.url.host == 'repo.maven.apache.org') {
+                repo.url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+            }
+        }
+    }
+}
+
+loom.runs.client {
+    runDirectory = rootProject.file("run/${project.name}/${mc}")
+    generateRunConfig = true
+}
+
+def common = rootProject.file('common/src')
+sourceSets {
+    main.java.srcDirs "${common}/main/java", "${common}/${target.screen}/java", "${common}/main/ui/${target.ui}"
+    main.resources.srcDir "${common}/main/resources"
+    test.java.srcDir "${common}/test/java"
+
+    if (!target.classic) {
+        main.java.srcDirs "${common}/current/java", "${common}/current/ui/${target.ui}",
+                "src/debug/${target.debugApi}"
+        test.java.srcDir "${common}/current/test"
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mc}"
+    if (target.remap) mappings loom.officialMojangMappings()
+
+    // Minecraft supplies the rest of Netty.
+    (['handler-proxy', 'codec-socks'] + target.extraNetty).each { module ->
+        def library = "io.netty:netty-${module}:${target.netty}"
+        implementation(library) { transitive = false }
+        include(library) { transitive = false }
+    }
+
+    testImplementation platform('org.junit:junit-bom:5.14.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = target.java
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    // Minecraft writes logs relative to the working directory.
+    workingDir = temporaryDir
+}
+
+tasks.named('processResources') {
+    from(rootProject.file('LICENSE')) { rename { 'LICENSE_proxy-router' } }
+    from(rootProject.file('licenses')) { into 'META-INF/licenses/proxy-router' }
+
+    def tokens = [version: project.version, minecraft: mc, ui: target.ui]
+    def debugMixins = target.classic ? ['DebugScreenOverlayMixin'] : ['DebugScreenEntryListMixin']
+    if (fabric) {
+        tokens.loader = loader_version
+        tokens.java = target.java
+        if (!target.classic) debugMixins.add(0, "compat.DebugScreenEntries${target.debugApi}Mixin")
+    } else {
+        tokens.neoforge = target.neoforge
+        tokens.iconKey = target.remap ? 'logoFile' : 'iconFile'
+        if (target.classic) rename(/neoforge\.mods\.toml/, 'mods.toml')
+    }
+    tokens.debugMixins = debugMixins.join('", "')
+
+    inputs.properties(tokens)
+    filesMatching(['proxy-router.mixins.json', 'fabric.mod.json', 'META-INF/neoforge.mods.toml']) {
+        expand(tokens)
+    }
+}

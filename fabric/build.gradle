@@ -1,0 +1,12 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
+}
+
+apply plugin: target.remap ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
+
+dependencies {
+    add(target.remap ? 'modImplementation' : 'implementation', "net.fabricmc:fabric-loader:${loader_version}")
+}
+
+apply from: rootProject.file('gradle/common.gradle')

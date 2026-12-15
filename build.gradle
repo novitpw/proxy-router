@@ -1,0 +1,19 @@
+import groovy.json.JsonSlurper
+
+def matrix = layout.projectDirectory.file('gradle/minecraft-targets.json')
+def targets = new JsonSlurper().parseText(providers.fileContents(matrix).asText.get())
+def mc = minecraft_version
+if (!targets.containsKey(mc)) {
+    throw new GradleException("Unknown Minecraft target ${mc}. Supported targets: ${targets.keySet().join(', ')}")
+}
+
+def defaults = [java: 25, remap: false, screen: 'modern', ui: 'Extractor', debugApi: 'Map', extraNetty: []]
+def selected = defaults + targets[mc]
+selected.classic = selected.screen == 'classic'
+
+subprojects {
+    ext.target = selected
+    group = 'dev.novit.mods.proxyrouter'
+    version = "${mod_version}+mc${mc}"
+    layout.buildDirectory = layout.projectDirectory.dir("build/${mc}")
+}

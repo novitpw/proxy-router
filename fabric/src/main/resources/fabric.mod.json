@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "proxy-router",
+  "version": "${version}",
+  "name": "Proxy Router",
+  "license": "MIT",
+  "icon": "assets/proxy-router/icon.png",
+  "description": "Route multiplayer connections and server list pings through SOCKS5 or HTTP CONNECT. Use a global proxy, per-server rules and reusable profiles.",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.novit.mods.proxyrouter.fabric.FabricClient"]
+  },
+  "mixins": ["proxy-router.mixins.json"],
+  "depends": {
+    "fabricloader": ">=${loader}",
+    "minecraft": "=${minecraft}",
+    "java": ">=${java}"
+  }
+}

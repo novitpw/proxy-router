@@ -1,0 +1,8 @@
+{
+  "1.20.4":  { "neoforge": "20.4.253", "netty": "4.1.97.Final", "java": 17, "remap": true, "screen": "classic", "ui": "Graphics", "extraNetty": ["codec-http"] },
+  "1.21.11": { "neoforge": "21.11.48", "netty": "4.2.7.Final", "java": 21, "remap": true, "screen": "legacy", "ui": "Graphics" },
+  "26.1.2":  { "neoforge": "26.1.2.130", "netty": "4.2.7.Final", "screen": "legacy" },
+  "26.2":    { "neoforge": "26.2.0.95", "netty": "4.2.15.Final" },
+  "26.3":    { "neoforge": "26.3.0.119", "netty": "4.2.16.Final" },
+  "26.4":    { "neoforge": "26.4.0.33-beta", "netty": "4.2.19.Final", "debugApi": "Registry" }
+}

@@ -1,0 +1,16 @@
+pluginManagement {
+    repositories {
+        maven { url = 'https://maven.fabricmc.net/' }
+        maven { url = 'https://maven.architectury.dev/' }
+        maven { url = 'https://maven.neoforged.net/releases/' }
+        if (providers.gradleProperty('useCentralMirror').getOrElse('false').toBoolean()) {
+            maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
+        } else {
+            mavenCentral()
+        }
+        gradlePluginPortal()
+    }
+}
+
+rootProject.name = 'proxy-router'
+include 'fabric', 'neoforge'
